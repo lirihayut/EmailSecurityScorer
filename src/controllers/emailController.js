@@ -1,28 +1,35 @@
 import { evaluateEmailRisk } from '../analysis/scoringEngine.js';
 import { getUrlReputation } from '../analysis/virusTotalService.js';
+import { analyzeWithAiModel, combineScores } from '../analysis/aiModelService.js';
 
 // Using Set for O(1) lookup performance
 const blacklist = new Set(['malicious@attacker.com']);
 
 export const analyzeEmail = async (req, res) => {
   try {
-    const { sender, body, links, headers } = req.body;
+    const { sender, subject, body, links, headers } = req.body;
 
     // Parallel execution for all links
     const externalResults = links?.length
       ? await Promise.all(links.map(getUrlReputation))
       : [];
 
-    const analysis = evaluateEmailRisk(
+    const ruleResult = evaluateEmailRisk(
       { sender, body, links, headers, externalResults },
-      blacklist 
+      blacklist
     );
+
+    // AI model layer runs alongside the deterministic rules; if it is not
+    // configured or fails, the verdict falls back to rules only.
+    const aiResult = await analyzeWithAiModel({ sender, subject, body, links });
+    const analysis = combineScores(ruleResult, aiResult);
 
     res.json({ 
       status: 'success', 
       data: analysis,
       meta: {
-        scanned_links: externalResults.length
+        scanned_links: externalResults.length,
+        ai_model: analysis.ai?.model || null
       }
     });
   } catch (error) {

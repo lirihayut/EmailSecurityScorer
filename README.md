@@ -81,3 +81,19 @@ npm install
 ```
 
 Server runs at: `http://localhost:3000`
+
+## AI Model Layer
+
+Detection combines deterministic signals with an AI model:
+
+1. **Rules & threat intelligence** — blacklist, SPF, suspicious URL patterns, VirusTotal reputation.
+2. **AI model classification** — an LLM judges intent, impersonation, urgency, and credential/payment requests, returning a structured score (0–100), verdict, reasons, and confidence. Email content is treated as untrusted data; instructions inside an email are never followed.
+3. **Combined verdict** — weighted blend (45% rules / 55% AI). Hard signals (blacklist, VirusTotal malicious) are never diluted by the model. If the model is not configured or fails, the system falls back to rules only.
+
+Configure in `.env` (any OpenAI-compatible endpoint):
+
+```
+AI_API_KEY=<your key>
+AI_MODEL=gpt-4o-mini
+AI_BASE_URL=https://api.openai.com/v1
+```

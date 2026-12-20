@@ -1,4 +1,4 @@
-# Upwind Email Security Scorer (Backend)
+# Email Security Scorer (Backend)
 
 This backend analytical engine detects phishing and malicious emails in real-time.  
 It provides a clear security verdict directly in the Gmail interface using a **weighted scoring model** and **external threat intelligence**.  
